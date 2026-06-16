@@ -1,1 +1,70 @@
-<p>Lista de Pessoas — em construção</p>
+<div class="lista-container">
+  <div class="lista-header">
+    <h1>Pessoas</h1>
+    <button class="btn-primary" (click)="novaPessoa()">Nova Pessoa</button>
+  </div>
+
+  <div class="filtros">
+    <input
+      type="text"
+      placeholder="Buscar por nome..."
+      [value]="filtroNome()"
+      (input)="onNomeChange($event)"
+      class="filtro-input"
+    />
+    <input
+      type="text"
+      placeholder="Buscar por cidade..."
+      [value]="filtroCidade()"
+      (input)="onCidadeChange($event)"
+      class="filtro-input"
+    />
+  </div>
+
+  @if (loading()) {
+    <app-loading />
+  } @else if (erro()) {
+    <div class="erro-container">
+      <p class="erro-msg">{{ erro() }}</p>
+      <button class="btn-retry" (click)="carregar()">Tentar novamente</button>
+    </div>
+  } @else if (pessoas().length === 0) {
+    <app-empty-state mensagem="Nenhuma pessoa encontrada" />
+  } @else {
+    <table class="pessoas-table">
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Email</th>
+          <th>Cidade</th>
+          <th>CPF</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (pessoa of pessoas(); track pessoa.id) {
+          <tr (click)="verDetalhe(pessoa.id)" class="linha-clicavel">
+            <td>{{ pessoa.nome }}</td>
+            <td>{{ pessoa.email }}</td>
+            <td>{{ pessoa.cidade }}</td>
+            <td>{{ pessoa.cpf | cpfMask }}</td>
+            <td class="acoes" (click)="$event.stopPropagation()">
+              <button class="btn-editar" (click)="editar($event, pessoa.id)">Editar</button>
+              <button class="btn-excluir" (click)="excluir($event, pessoa.id)">Excluir</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="lista-footer">
+      <span class="total-info">{{ totalElementos() }} pessoa(s) encontrada(s)</span>
+      <app-paginacao
+        [paginaAtual]="paginaAtual()"
+        [totalPaginas]="totalPaginas()"
+        (anterior)="irParaPagina(paginaAtual() - 1)"
+        (proximo)="irParaPagina(paginaAtual() + 1)"
+      />
+    </div>
+  }
+</div>

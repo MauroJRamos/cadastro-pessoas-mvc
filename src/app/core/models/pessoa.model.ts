@@ -3,8 +3,14 @@ export interface Pessoa {
   nome: string;
   email: string;
   cpf: string;
+  telefone?: string;
   dataNascimento: string;
+  logradouro?: string;
+  numero?: string;
+  bairro?: string;
   cidade: string;
+  estado?: string;
+  cep?: string;
   criadoEm: string;
   atualizadoEm: string;
 }
@@ -18,13 +24,13 @@ export interface PessoaRequest {
 }
 
 export interface PageResponse<T> {
-  content: T[];
-  pagina: number;
-  tamanho: number;
+  conteudo: T[];
+  paginaAtual: number;
+  tamanhoPagina: number;
   totalElementos: number;
   totalPaginas: number;
-  primeiro: boolean;
-  ultimo: boolean;
+  primeira: boolean;
+  ultima: boolean;
 }
 
 export interface PessoaFiltros {
