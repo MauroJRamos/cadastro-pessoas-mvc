@@ -1,1 +1,97 @@
-<p>Detalhe da Pessoa {{ id() }} — em construção</p>
+<div class="detalhe-container">
+  @if (loading()) {
+    <app-loading />
+  } @else if (erro()) {
+    <div class="erro-container">
+      <p class="erro-msg">{{ erro() }}</p>
+      <button class="btn-voltar" (click)="voltar()">Voltar para lista</button>
+    </div>
+  } @else {
+    @if (pessoa(); as p) {
+      <div class="detalhe-header">
+        <div class="header-titulo">
+          <button class="btn-voltar" (click)="voltar()">← Voltar</button>
+          <h1>{{ p.nome }}</h1>
+        </div>
+        <div class="header-acoes">
+          <button class="btn-editar" (click)="editar()">Editar</button>
+          <button class="btn-excluir" (click)="excluir()" [disabled]="excluindo()">
+            {{ excluindo() ? 'Excluindo...' : 'Excluir' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="detalhe-card">
+        <section class="secao">
+          <h2>Dados Pessoais</h2>
+          <dl class="campos">
+            <div class="campo">
+              <dt>Nome</dt>
+              <dd>{{ p.nome }}</dd>
+            </div>
+            <div class="campo">
+              <dt>CPF</dt>
+              <dd>{{ p.cpf | cpfMask }}</dd>
+            </div>
+            <div class="campo">
+              <dt>E-mail</dt>
+              <dd>{{ p.email }}</dd>
+            </div>
+            @if (p.telefone) {
+              <div class="campo">
+                <dt>Telefone</dt>
+                <dd>{{ p.telefone }}</dd>
+              </div>
+            }
+            <div class="campo">
+              <dt>Data de Nascimento</dt>
+              <dd>{{ p.dataNascimento | date: 'dd/MM/yyyy' }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="secao">
+          <h2>Endereço</h2>
+          <dl class="campos">
+            @if (p.logradouro) {
+              <div class="campo">
+                <dt>Logradouro</dt>
+                <dd>{{ p.logradouro }}{{ p.numero ? ', ' + p.numero : '' }}</dd>
+              </div>
+            }
+            @if (p.bairro) {
+              <div class="campo">
+                <dt>Bairro</dt>
+                <dd>{{ p.bairro }}</dd>
+              </div>
+            }
+            <div class="campo">
+              <dt>Cidade</dt>
+              <dd>{{ p.cidade }}{{ p.estado ? ' — ' + p.estado : '' }}</dd>
+            </div>
+            @if (p.cep) {
+              <div class="campo">
+                <dt>CEP</dt>
+                <dd>{{ p.cep }}</dd>
+              </div>
+            }
+          </dl>
+        </section>
+
+        <section class="secao secao-sistema">
+          <h2>Sistema</h2>
+          <dl class="campos">
+            <div class="campo">
+              <dt>Criado em</dt>
+              <dd>{{ p.criadoEm | date: 'dd/MM/yyyy HH:mm' }}</dd>
+            </div>
+            <div class="campo">
+              <dt>Atualizado em</dt>
+              <dd>{{ p.atualizadoEm | date: 'dd/MM/yyyy HH:mm' }}</dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+    }
+  }
+</div>
