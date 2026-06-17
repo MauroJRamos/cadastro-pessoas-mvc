@@ -108,17 +108,46 @@ export interface ApiError {
 - `.set(valor)` para substituir, `.update(fn)` para derivar do anterior
 - NUNCA `BehaviorSubject` para estado local
 
+### `effect()` com escrita de signals — CRÍTICO
+O Angular 18 proíbe escrever em signals de dentro do contexto reativo de um `effect()`.
+Qualquer função chamada diretamente pelo effect que chame `.set()` ou `.update()` vai lançar `NG0600` silenciosamente, abortando o effect sem executar a lógica.
+
+**Solução obrigatória:** envolver a chamada com `untracked()`.
+
+```typescript
+// ✅ CORRETO — untracked() isola a chamada do contexto reativo
+constructor() {
+  effect(() => {
+    const id = this.id();
+    if (id) untracked(() => this.carregar(Number(id)));
+  });
+}
+
+// ❌ PROIBIDO — this.carregar() chama .set() internamente → NG0600
+constructor() {
+  effect(() => {
+    const id = this.id();
+    if (id) this.carregar(Number(id)); // lança NG0600, form fica em branco
+  });
+}
+```
+
+Importar sempre: `import { ..., untracked } from '@angular/core';`
+
 ### Parâmetros de rota — CRÍTICO
 - SEMPRE `input.required<string>()` — NUNCA `ActivatedRoute + subscribe`
 - Requer `withComponentInputBinding()` no `app.config.ts` (já configurado)
 
 ```typescript
-// ✅ CORRETO
+// ✅ CORRETO — untracked() obrigatório quando a função chamada escreve em signals
 export class PessoaDetalheComponent {
   id = input.required<string>();
 
   constructor() {
-    effect(() => this.carregar(Number(this.id())));
+    effect(() => {
+      const id = Number(this.id());
+      untracked(() => this.carregar(id));
+    });
   }
 }
 
@@ -301,3 +330,4 @@ ng build --configuration production
 - NÃO usar `@Input()` / `@Output()` em componentes novos
 - NÃO usar `styleUrls` (array) — usar `styleUrl` (singular)
 - NÃO tratar erros individualmente em cada componente — usar interceptor global
+- NÃO chamar funções que escrevem em signals diretamente dentro de `effect()` — sempre envolver com `untracked()`
