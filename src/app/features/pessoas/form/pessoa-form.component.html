@@ -1,1 +1,117 @@
-<p>@if (id()) { Editar Pessoa {{ id() }} } @else { Nova Pessoa } — em construção</p>
+<div class="form-container">
+  <div class="form-header">
+    <h1>{{ titulo() }}</h1>
+  </div>
+
+  @if (loading()) {
+    <app-loading />
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      @if (erroGeral()) {
+        <div class="erro-geral">{{ erroGeral() }}</div>
+      }
+
+      <div class="campo">
+        <label for="nome">Nome *</label>
+        <input
+          id="nome"
+          type="text"
+          formControlName="nome"
+          [class.invalido]="nome.invalid && nome.touched"
+          placeholder="Nome completo"
+          autocomplete="name"
+        />
+        @if (nome.touched && nome.errors) {
+          <span class="erro-campo">
+            @if (nome.errors['required']) { Nome é obrigatório. }
+            @else if (nome.errors['minlength']) { Nome deve ter no mínimo 2 caracteres. }
+            @else if (nome.errors['backendError']) { {{ nome.errors['backendError'] }} }
+          </span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="email">E-mail *</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          [class.invalido]="email.invalid && email.touched"
+          placeholder="email@exemplo.com"
+          autocomplete="email"
+        />
+        @if (email.touched && email.errors) {
+          <span class="erro-campo">
+            @if (email.errors['required']) { E-mail é obrigatório. }
+            @else if (email.errors['email']) { Informe um e-mail válido. }
+            @else if (email.errors['backendError']) { {{ email.errors['backendError'] }} }
+          </span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="cpf">CPF *</label>
+        <input
+          id="cpf"
+          type="text"
+          formControlName="cpf"
+          [class.invalido]="cpf.invalid && cpf.touched"
+          placeholder="Somente números (11 dígitos)"
+          maxlength="11"
+          inputmode="numeric"
+        />
+        @if (cpf.touched && cpf.errors) {
+          <span class="erro-campo">
+            @if (cpf.errors['required']) { CPF é obrigatório. }
+            @else if (cpf.errors['pattern']) { CPF deve ter exatamente 11 dígitos numéricos. }
+            @else if (cpf.errors['backendError']) { {{ cpf.errors['backendError'] }} }
+          </span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="dataNascimento">Data de Nascimento *</label>
+        <input
+          id="dataNascimento"
+          type="date"
+          formControlName="dataNascimento"
+          [class.invalido]="dataNascimento.invalid && dataNascimento.touched"
+        />
+        @if (dataNascimento.touched && dataNascimento.errors) {
+          <span class="erro-campo">
+            @if (dataNascimento.errors['required']) { Data de nascimento é obrigatória. }
+            @else if (dataNascimento.errors['backendError']) { {{ dataNascimento.errors['backendError'] }} }
+          </span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="cidade">Cidade *</label>
+        <input
+          id="cidade"
+          type="text"
+          formControlName="cidade"
+          [class.invalido]="cidade.invalid && cidade.touched"
+          placeholder="Cidade"
+          autocomplete="address-level2"
+        />
+        @if (cidade.touched && cidade.errors) {
+          <span class="erro-campo">
+            @if (cidade.errors['required']) { Cidade é obrigatória. }
+            @else if (cidade.errors['backendError']) { {{ cidade.errors['backendError'] }} }
+          </span>
+        }
+      </div>
+
+      <div class="form-acoes">
+        <button type="button" class="btn-cancelar" (click)="cancelar()" [disabled]="salvando()">
+          Cancelar
+        </button>
+        <button type="submit" class="btn-salvar" [disabled]="salvando()">
+          @if (salvando()) { Salvando... }
+          @else { {{ modoEdicao() ? 'Salvar Alterações' : 'Criar Pessoa' }} }
+        </button>
+      </div>
+    </form>
+  }
+</div>
