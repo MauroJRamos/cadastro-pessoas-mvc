@@ -1,0 +1,51 @@
+<div class="login-container">
+  <div class="login-card">
+    <h1>Entrar</h1>
+
+    <form [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+      @if (erroGeral()) {
+        <div class="erro-geral">{{ erroGeral() }}</div>
+      }
+
+      <div class="campo">
+        <label for="email">E-mail *</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          [class.invalido]="email.invalid && email.touched"
+          placeholder="email@exemplo.com"
+          autocomplete="email"
+        />
+        @if (email.touched && email.errors) {
+          <span class="erro-campo">
+            @if (email.errors['required']) { E-mail é obrigatório. }
+            @else if (email.errors['email']) { Informe um e-mail válido. }
+          </span>
+        }
+      </div>
+
+      <div class="campo">
+        <label for="senha">Senha *</label>
+        <input
+          id="senha"
+          type="password"
+          formControlName="senha"
+          [class.invalido]="senha.invalid && senha.touched"
+          placeholder="Senha"
+          autocomplete="current-password"
+        />
+        @if (senha.touched && senha.errors) {
+          <span class="erro-campo">
+            @if (senha.errors['required']) { Senha é obrigatória. }
+          </span>
+        }
+      </div>
+
+      <button type="submit" class="btn-entrar" [disabled]="autenticando()">
+        @if (autenticando()) { Entrando... }
+        @else { Entrar }
+      </button>
+    </form>
+  </div>
+</div>
