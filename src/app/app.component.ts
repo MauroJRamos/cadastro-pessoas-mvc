@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from './core/services/auth.service';
 
 @Component({
   selector: 'app-root',
@@ -8,9 +9,14 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   template: `
     <header class="app-header">
       <nav>
-        <a routerLink="/pessoas" routerLinkActive="active">Pessoas</a>
-        <a routerLink="/pessoas/nova" routerLinkActive="active">Nova Pessoa</a>
+        @if (authService.isAuthenticated()) {
+          <a routerLink="/pessoas" routerLinkActive="active">Pessoas</a>
+          <a routerLink="/pessoas/nova" routerLinkActive="active">Nova Pessoa</a>
+        }
       </nav>
+      @if (authService.isAuthenticated()) {
+        <button class="btn-sair" (click)="sair()">Sair</button>
+      }
     </header>
     <main class="app-main">
       <router-outlet />
@@ -20,6 +26,9 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
     .app-header {
       background: #1976d2;
       padding: 0 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       nav {
         display: flex;
         gap: 1.5rem;
@@ -32,8 +41,25 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
           &.active { border-bottom: 2px solid #fff; }
         }
       }
+      .btn-sair {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        color: #fff;
+        padding: 0.375rem 0.875rem;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.85rem;
+
+        &:hover { background: rgba(255, 255, 255, 0.1); }
+      }
     }
     .app-main { padding: 2rem 1.5rem; }
   `],
 })
-export class AppComponent {}
+export class AppComponent {
+  authService = inject(AuthService);
+
+  sair(): void {
+    this.authService.logout();
+  }
+}
